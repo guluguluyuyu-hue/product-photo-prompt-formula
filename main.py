@@ -32,6 +32,19 @@ def self_check(entry: str) -> None:
     assert "[" not in example, "example slots must all be filled in"
     for term in ("No hands", "warped", "legible label", "true color", "1:1", "2048px"):
         assert term in entry, f"missing requirement: {term}"
+    # The formula must carry an explicit negative-constraint clause, not just
+    # positive styling cues, so generators know what to exclude.
+    formula = entry.split("\nEXAMPLE: ", 1)[0]
+    assert "No hands/people" in formula, "formula needs a negative-constraint clause"
+    assert "extra logos" in formula and "glare on label" in formula, (
+        "negative clause must ban extra logos and label glare"
+    )
+    # The filled example must name a concrete product with a real size, so
+    # readers can see exactly how the [product: ...+size] slot is filled.
+    assert any(unit in example for unit in ("ml", "cm", "mm", "g ", "kg")), (
+        "example product must include a concrete size"
+    )
+    assert "350ml" in example, "example should show the mug's 350ml size"
 
 
 def main() -> None:
